@@ -1,0 +1,59 @@
+name: Update the manifest
+
+# Every 6 hours, has Scoop's own checkver point the manifest at Tessera's
+# latest stable release. A changed manifest is installed before it's pushed.
+
+on:
+  schedule:
+    - cron: '20 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  actions: write # to keep the schedule on
+  contents: write
+
+concurrency: bump
+
+jobs:
+  bump:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      # GitHub turns schedules off after 60 days without a commit.
+      - run: gh api -X PUT "repos/$env:GITHUB_REPOSITORY/actions/workflows/bump.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@v7
+      - name: Install Scoop
+        run: |
+          irm get.scoop.sh -OutFile "$env:RUNNER_TEMP\install.ps1"
+          & "$env:RUNNER_TEMP\install.ps1" -RunAsAdmin
+          "$env:USERPROFILE\scoop\shims" >> $env:GITHUB_PATH
+      - name: Look for a new release
+        id: check
+        run: |
+          & "$env:USERPROFILE\scoop\apps\scoop\current\bin\checkver.ps1" -Dir bucket -Update
+          git diff --quiet
+          "changed=$($LASTEXITCODE -ne 0)".ToLower() >> $env:GITHUB_OUTPUT
+          exit 0
+      - name: Install and remove it
+        if: steps.check.outputs.changed == 'true' || github.event_name != 'schedule'
+        run: |
+          scoop install "$pwd\bucket\tessera.json"
+          $app = "$env:USERPROFILE\scoop\apps\tessera\current\tessera.exe"
+          if (!(Test-Path $app)) { throw 'tessera.exe was not installed' }
+          if (!(Get-Command tessera -ErrorAction SilentlyContinue)) { throw 'no tessera command' }
+          scoop uninstall tessera
+          if (Test-Path $app) { throw 'tessera.exe is still there' }
+      - name: Push the change
+        if: steps.check.outputs.changed == 'true'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Tessera $(jq -r .version bucket/tessera.json)"
+          git push
