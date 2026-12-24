@@ -1,18 +1,18 @@
 {
-    "version": "0.1.1",
+    "version": "0.2.0",
     "description": "Game Boy, Game Boy Color and PlayStation emulator",
     "homepage": "https://tessera-emu.github.io/tessera/",
     "license": "GPL-3.0-or-later",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/tessera-emu/tessera/releases/download/v0.1.1/tessera-0.1.1-windows-x64.zip",
-            "hash": "cc20966352dcb329fd2d820d5f848edf9ef333fdda4e5d41499fe2450e4fe33b",
-            "extract_dir": "tessera-0.1.1-windows-x64"
+            "url": "https://github.com/tessera-emu/tessera/releases/download/v0.2.0/tessera-0.2.0-windows-x64.zip",
+            "hash": "49c25f921df846330e0312430df7f6dca411e669966e2fb0398c0bcf1507f45b",
+            "extract_dir": "tessera-0.2.0-windows-x64"
         },
         "arm64": {
-            "url": "https://github.com/tessera-emu/tessera/releases/download/v0.1.1/tessera-0.1.1-windows-arm64.zip",
-            "hash": "f49f0a659769cb61571fc0ccc985e0bed800b605990d5303c2cd82c1af59f07d",
-            "extract_dir": "tessera-0.1.1-windows-arm64"
+            "url": "https://github.com/tessera-emu/tessera/releases/download/v0.2.0/tessera-0.2.0-windows-arm64.zip",
+            "hash": "ebdcaf1495a789ed7512383f0e68c474cf59e51ce1051518dbfc0054509757a7",
+            "extract_dir": "tessera-0.2.0-windows-arm64"
         }
     },
     "bin": "tessera.exe",
